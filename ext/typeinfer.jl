@@ -14,6 +14,9 @@ end
 if VERSION >= v"1.14.0-DEV.2874" # julia commit 311f373e01
 using .CC: materialize_inference_edges, lookup_cached_edge
 end
+if VERSION >= v"1.15.0-DEV.1125" # julia commit 069f9c7cb3
+using .CC: lookup_limited_result
+end
 
 # from julia/Compiler/src/typeinfer.jl
 import .CC: typeinf_edge
@@ -54,6 +57,11 @@ function typeinf_edge(interp::FemtoInterpreter, method::Method, @nospecialize(at
         frame = resolve_call_cycle!(interp, mi, caller)
     end
     if frame === false
+        limited = lookup_limited_result(interp, caller, mi)
+        if limited !== nothing
+            return return_cached_result(interp, method, limited, edge_ci, caller,
+                edgecycle, edgelimited, edgerecursed)
+        end
         # completely new, but check again after reserving in the engine
         if cache_mode == CACHE_MODE_GLOBAL
             reserve_start = _time_ns() # subtract engine_reserve (thread-synchronization) time from callers to avoid double-counting
