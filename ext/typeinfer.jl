@@ -20,6 +20,7 @@ end
 
 # from julia/Compiler/src/typeinfer.jl
 import .CC: typeinf_edge
+# compute (and cache) an inferred AST and return the current best estimate of the result type
 function typeinf_edge(interp::FemtoInterpreter, method::Method, @nospecialize(atype), sparams::SimpleVector, caller::AbsIntState, edgecycle::Bool, edgelimited::Bool, edgerecursed::Bool)
     mi = specialize_method(method, atype, sparams)
     cache_mode = CACHE_MODE_GLOBAL # cache edge targets globally by default
@@ -109,7 +110,7 @@ function typeinf_edge(interp::FemtoInterpreter, method::Method, @nospecialize(at
     # return the current knowledge about this cycle
     frame = frame::InferenceState
     update_valid_age!(caller, get_inference_world(interp), frame.valid_worlds)
-    effects = adjust_effects(effects_for_cycle(frame.ipo_effects), method)
+    effects = effects_for_cycle(frame, method)
     bestguess = frame.bestguess
     exc_bestguess = refine_exception_type(frame.exc_bestguess, effects)
     add_cycle_backedge!(caller, frame)
@@ -122,7 +123,7 @@ function typeinf_edge(interp::FemtoInterpreter, method::Method, @nospecialize(at
     return Future(MethodCallResult(interp, caller, method, bestguess, exc_bestguess, effects,
         edge, edgecycle, edgelimited, edgerecursed;
         force_edgecycle=false, needs_mi_edge=edge === nothing))
-end
+end # typeinf_edge
 
 # from julia/Compiler/src/typeinfer.jl
 if VERSION >= v"1.13.0-DEV.483" # julia commit 3864b18af6

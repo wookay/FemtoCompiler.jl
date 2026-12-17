@@ -73,7 +73,7 @@ function typeinf_local(interp::FemtoInterpreter, frame::InferenceState, nextresu
                     @goto branch
                 elseif isa(stmt, GotoIfNot)
                     condx = stmt.cond
-                    condslot = ssa_def_slot(condx, frame)
+                    condslot = ssa_def_slot(condx, currstate, frame)
                     condt = abstract_eval_value(interp, condx, StatementState(currstate, currsaw_latestworld), frame)
                     if condt === Bottom
                         ssavaluetypes[currpc] = Bottom

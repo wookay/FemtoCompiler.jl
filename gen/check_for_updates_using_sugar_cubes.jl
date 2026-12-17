@@ -46,12 +46,13 @@ check_the_code_block_diff(
     :(function typeinf_frame(interp::AbstractInterpreter, mi::MethodInstance, run_optimizer::Bool) end)
 )
 
+skip_at = vcat(3, -3, -5)
 check_the_code_block_diff(
     "src/bootstrap.jl",
     :(function bootstrap(io::IO) end),
     "sources/Compiler/src/bootstrap.jl",
     :(function bootstrap!() end) ;
-    skip_lines = (src = vcat(1, 3, -5, -3:-2), dest = vcat(1, 3, -5, -3:-2))
+    skip_lines = (src = skip_at, dest = skip_at)
 )
 
 check_the_code_block_diff(

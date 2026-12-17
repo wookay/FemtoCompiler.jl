@@ -1,7 +1,7 @@
 # module FemtoCompiler
 
 using .CC: MethodInstance, IRCode, InliningState, OptimizationState, InferenceResult, InferenceState, SimpleVector, MethodMatch,
-           T_FFUNC_VAL, T_IFUNC, SOURCE_MODE_ABI, SOURCE_MODE_NOT_REQUIRED, TRIM_NO,
+           T_FFUNC_VAL, T_IFUNC, SOURCE_MODE_ABI, SOURCE_MODE_NOT_REQUIRED,
            ssa_inlining_pass!, optimize, typeinf_ext, compact!, get_world_counter, _methods_by_ftype, unwraptv,
            specialize_method, typeinf_ext_toplevel, isa_compileable_sig, typename, sub_float
 using .CC: typeinf, typeinf_edge
@@ -9,9 +9,9 @@ using .CC: typeinf, typeinf_edge
 # from julia/Compiler/src/bootstrap.jl
 # function bootstrap!()
 function bootstrap(io::IO)
-    # global bootstrapping_compiler = true #
+    global bootstrapping_compiler = true
     let time() = ccall(:jl_clock_now, Float64, ())
-        println(io, "Compiling the femto compiler. This may take several minutes ...") #
+        println(io, "Compiling the compiler. This may take several minutes ...") #
 
         ssa_inlining_pass!_tt = Tuple{typeof(ssa_inlining_pass!), IRCode, InliningState{NativeInterpreter}, Bool}
         optimize_tt = Tuple{typeof(optimize), NativeInterpreter, OptimizationState{NativeInterpreter}, InferenceResult}
@@ -60,7 +60,7 @@ function bootstrap(io::IO)
                     end
                     mi = specialize_method(m.method, Tuple{params...}, m.sparams)
                     #isa_compileable_sig(mi) || println(stderr, "WARNING: inferring `", mi, "` which isn't expected to be called.")
-                    typeinf_ext_toplevel(mi, world, isa_compileable_sig(mi) ? SOURCE_MODE_ABI : SOURCE_MODE_NOT_REQUIRED, TRIM_NO)
+                    typeinf_ext_toplevel(mi, world, isa_compileable_sig(mi) ? SOURCE_MODE_ABI : SOURCE_MODE_NOT_REQUIRED)
                 end
             end
         end
@@ -68,7 +68,7 @@ function bootstrap(io::IO)
         println(io, "Base.Compiler ──── ", sub_float(endtime,starttime), " seconds") #
     end
     # activate_codegen!() #
-    # global bootstrapping_compiler = false #
+    global bootstrapping_compiler = false
     nothing
 end
 
